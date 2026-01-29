@@ -1,0 +1,358 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Variables
+local semiInvisEnabled = false
+local hitboxExpandEnabled = false
+local originalCFrame = nil
+local cameraConnection = nil
+local cuffConnection = nil
+
+-- Create GUI
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local UICorner = Instance.new("UICorner")
+local TitleFrame = Instance.new("Frame")
+local TitleCorner = Instance.new("UICorner")
+local IconLabel = Instance.new("TextLabel")
+local TitleLabel = Instance.new("TextLabel")
+local CloseButton = Instance.new("TextButton")
+local CloseCorner = Instance.new("UICorner")
+
+-- Semi-Invis Section
+local SemiInvisLabel = Instance.new("TextLabel")
+local SemiInvisButton = Instance.new("TextButton")
+local SemiInvisCorner = Instance.new("UICorner")
+
+-- Hitbox Expand Section
+local HitboxLabel = Instance.new("TextLabel")
+local HitboxButton = Instance.new("TextButton")
+local HitboxCorner = Instance.new("UICorner")
+
+-- Credit Label
+local CreditLabel = Instance.new("TextLabel")
+
+-- Properties
+ScreenGui.Name = "not3boodhub"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 25, 35)
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -150)
+MainFrame.Size = UDim2.new(0, 300, 0, 280)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+UICorner.CornerRadius = UDim.new(0, 12)
+UICorner.Parent = MainFrame
+
+-- Title Frame
+TitleFrame.Name = "TitleFrame"
+TitleFrame.Parent = MainFrame
+TitleFrame.BackgroundColor3 = Color3.fromRGB(15, 20, 28)
+TitleFrame.BorderSizePixel = 0
+TitleFrame.Size = UDim2.new(1, 0, 0, 50)
+
+TitleCorner.CornerRadius = UDim.new(0, 12)
+TitleCorner.Parent = TitleFrame
+
+-- Icon
+IconLabel.Name = "IconLabel"
+IconLabel.Parent = TitleFrame
+IconLabel.BackgroundTransparency = 1
+IconLabel.Position = UDim2.new(0, 10, 0, 0)
+IconLabel.Size = UDim2.new(0, 40, 0, 50)
+IconLabel.Font = Enum.Font.GothamBold
+IconLabel.Text = "🎉"
+IconLabel.TextColor3 = Color3.fromRGB(100, 180, 255)
+IconLabel.TextSize = 24
+
+-- Title
+TitleLabel.Name = "TitleLabel"
+TitleLabel.Parent = TitleFrame
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Position = UDim2.new(0, 50, 0, 0)
+TitleLabel.Size = UDim2.new(0, 180, 0, 50)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.Text = "Not3bood-Hub"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.TextSize = 18
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Close Button
+CloseButton.Name = "CloseButton"
+CloseButton.Parent = TitleFrame
+CloseButton.BackgroundColor3 = Color3.fromRGB(255, 80, 100)
+CloseButton.BorderSizePixel = 0
+CloseButton.Position = UDim2.new(1, -40, 0, 10)
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Text = "×"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 20
+
+CloseCorner.CornerRadius = UDim.new(1, 0)
+CloseCorner.Parent = CloseButton
+
+-- Semi-Invis Label
+SemiInvisLabel.Name = "SemiInvisLabel"
+SemiInvisLabel.Parent = MainFrame
+SemiInvisLabel.BackgroundTransparency = 1
+SemiInvisLabel.Position = UDim2.new(0, 20, 0, 70)
+SemiInvisLabel.Size = UDim2.new(0, 200, 0, 30)
+SemiInvisLabel.Font = Enum.Font.Gotham
+SemiInvisLabel.Text = "سحب (كلبشه)"
+SemiInvisLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+SemiInvisLabel.TextSize = 14
+SemiInvisLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Semi-Invis Button
+SemiInvisButton.Name = "SemiInvisButton"
+SemiInvisButton.Parent = MainFrame
+SemiInvisButton.BackgroundColor3 = Color3.fromRGB(255, 80, 100)
+SemiInvisButton.BorderSizePixel = 0
+SemiInvisButton.Position = UDim2.new(1, -80, 0, 70)
+SemiInvisButton.Size = UDim2.new(0, 60, 0, 30)
+SemiInvisButton.Font = Enum.Font.GothamBold
+SemiInvisButton.Text = "OFF"
+SemiInvisButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+SemiInvisButton.TextSize = 12
+
+SemiInvisCorner.CornerRadius = UDim.new(0, 6)
+SemiInvisCorner.Parent = SemiInvisButton
+
+-- Hitbox Label
+HitboxLabel.Name = "HitboxLabel"
+HitboxLabel.Parent = MainFrame
+HitboxLabel.BackgroundTransparency = 1
+HitboxLabel.Position = UDim2.new(0, 20, 0, 120)
+HitboxLabel.Size = UDim2.new(0, 200, 0, 30)
+HitboxLabel.Font = Enum.Font.Gotham
+HitboxLabel.Text = "تضخيم الهيتبوكس"
+HitboxLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+HitboxLabel.TextSize = 14
+HitboxLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Hitbox Button
+HitboxButton.Name = "HitboxButton"
+HitboxButton.Parent = MainFrame
+HitboxButton.BackgroundColor3 = Color3.fromRGB(255, 80, 100)
+HitboxButton.BorderSizePixel = 0
+HitboxButton.Position = UDim2.new(1, -80, 0, 120)
+HitboxButton.Size = UDim2.new(0, 60, 0, 30)
+HitboxButton.Font = Enum.Font.GothamBold
+HitboxButton.Text = "OFF"
+HitboxButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+HitboxButton.TextSize = 12
+
+HitboxCorner.CornerRadius = UDim.new(0, 6)
+HitboxCorner.Parent = HitboxButton
+
+-- Credit Label
+CreditLabel.Name = "CreditLabel"
+CreditLabel.Parent = MainFrame
+CreditLabel.BackgroundTransparency = 1
+CreditLabel.Position = UDim2.new(0, 0, 1, -40)
+CreditLabel.Size = UDim2.new(1, 0, 0, 30)
+CreditLabel.Font = Enum.Font.Gotham
+CreditLabel.Text = "💬 discord.gg/t35zT9MG"
+CreditLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+CreditLabel.TextSize = 11
+
+-- Functions
+local function performAutoClick()
+	-- Simulate mouse click
+	local VirtualInputManager = game:GetService("VirtualInputManager")
+	local mouse = LocalPlayer:GetMouse()
+	
+	-- Get screen center position
+	local screenSize = workspace.CurrentCamera.ViewportSize
+	local centerX = screenSize.X / 2
+	local centerY = screenSize.Y / 2
+	
+	-- Perform click
+	VirtualInputManager:SendMouseButtonEvent(centerX, centerY, 0, true, game, 0)
+	wait(0.05)
+	VirtualInputManager:SendMouseButtonEvent(centerX, centerY, 0, false, game, 0)
+end
+
+local isTeleporting = false
+
+local function checkPlayerDistance()
+	local character = LocalPlayer.Character
+	if not character or not character:FindFirstChild("HumanoidRootPart") then
+		return
+	end
+	
+	local myRootPart = character.HumanoidRootPart
+	local myPosition = myRootPart.Position
+	
+	-- Check distance to all other players
+	for _, player in pairs(Players:GetPlayers()) do
+		if player ~= LocalPlayer and player.Character then
+			local theirCharacter = player.Character
+			if theirCharacter:FindFirstChild("HumanoidRootPart") then
+				local theirRootPart = theirCharacter.HumanoidRootPart
+				local distance = (myPosition - theirRootPart.Position).Magnitude
+				
+				-- If distance is 4 studs or less
+				if distance <= 3.5 and not isTeleporting then
+					isTeleporting = true
+					
+					-- Save original position
+					originalCFrame = myRootPart.CFrame
+					
+					print("Player nearby! Distance: " .. math.floor(distance) .. " studs")
+					print("Teleporting underground...")
+					
+					-- Calculate underground position (keep X and Z, go -50 on Y)
+					local undergroundPos = Vector3.new(myPosition.X, -50, myPosition.Z)
+					myRootPart.CFrame = CFrame.new(undergroundPos)
+					
+					-- Freeze the player
+					local humanoid = character:FindFirstChildOfClass("Humanoid")
+					if humanoid then
+						humanoid.WalkSpeed = 0
+						humanoid.JumpPower = 0
+					end
+					
+					-- Wait 0.7 seconds
+					wait(0.7)
+					
+					-- Perform auto click once
+					print("Performing auto click...")
+					performAutoClick()
+					
+					-- Wait 0.3 seconds
+					wait(0.3)
+					
+					-- Unfreeze and return to original position
+					if humanoid then
+						humanoid.WalkSpeed = 16
+						humanoid.JumpPower = 50
+					end
+					
+					if originalCFrame then
+						print("Returning to original position...")
+						myRootPart.CFrame = originalCFrame
+					end
+					
+					isTeleporting = false
+					
+					-- Add cooldown to prevent spam
+					wait(1)
+					break
+				end
+			end
+		end
+	end
+end
+
+local function toggleSemiInvis()
+	semiInvisEnabled = not semiInvisEnabled
+	
+	if semiInvisEnabled then
+		SemiInvisButton.Text = "ON"
+		SemiInvisButton.BackgroundColor3 = Color3.fromRGB(80, 255, 100)
+		
+		print("Semi-Invis enabled! Monitoring player distances...")
+		
+		-- Disconnect previous connection if exists
+		if cuffConnection then
+			cuffConnection:Disconnect()
+		end
+		
+		-- Monitor distances every frame
+		cuffConnection = RunService.Heartbeat:Connect(function()
+			if semiInvisEnabled then
+				checkPlayerDistance()
+			end
+		end)
+	else
+		SemiInvisButton.Text = "OFF"
+		SemiInvisButton.BackgroundColor3 = Color3.fromRGB(255, 80, 100)
+		
+		-- Disconnect the distance monitoring
+		if cuffConnection then
+			cuffConnection:Disconnect()
+			cuffConnection = nil
+			print("Semi-Invis disabled")
+		end
+	end
+end
+
+local function toggleHitbox()
+	hitboxExpandEnabled = not hitboxExpandEnabled
+	
+	if hitboxExpandEnabled then
+		HitboxButton.Text = "ON"
+		HitboxButton.BackgroundColor3 = Color3.fromRGB(80, 255, 100)
+		
+		-- Expand all players' hitboxes except local player
+		for _, player in pairs(Players:GetPlayers()) do
+			if player ~= LocalPlayer then
+				local character = player.Character
+				if character and character:FindFirstChild("HumanoidRootPart") then
+					local hrp = character.HumanoidRootPart
+					hrp.Size = Vector3.new(50, 50, 50)
+					hrp.Transparency = 0.7
+					hrp.CanCollide = false
+				end
+			end
+		end
+		
+		-- Monitor new players
+		Players.PlayerAdded:Connect(function(player)
+			if hitboxExpandEnabled and player ~= LocalPlayer then
+				player.CharacterAdded:Connect(function(character)
+					wait(0.5)
+					if character:FindFirstChild("HumanoidRootPart") then
+						local hrp = character.HumanoidRootPart
+						hrp.Size = Vector3.new(50, 50, 50)
+						hrp.Transparency = 0.7
+						hrp.CanCollide = false
+					end
+				end)
+			end
+		end)
+	else
+		HitboxButton.Text = "OFF"
+		HitboxButton.BackgroundColor3 = Color3.fromRGB(255, 80, 100)
+		
+		-- Reset all players' hitboxes
+		for _, player in pairs(Players:GetPlayers()) do
+			if player ~= LocalPlayer then
+				local character = player.Character
+				if character and character:FindFirstChild("HumanoidRootPart") then
+					local hrp = character.HumanoidRootPart
+					hrp.Size = Vector3.new(2, 2, 1)
+					hrp.Transparency = 1
+					hrp.CanCollide = false
+				end
+			end
+		end
+	end
+end
+
+-- Button Connections
+SemiInvisButton.MouseButton1Click:Connect(toggleSemiInvis)
+HitboxButton.MouseButton1Click:Connect(toggleHitbox)
+
+CloseButton.MouseButton1Click:Connect(function()
+	-- Disable features before closing
+	if semiInvisEnabled then
+		toggleSemiInvis()
+	end
+	if hitboxExpandEnabled then
+		toggleHitbox()
+	end
+	if cuffConnection then
+		cuffConnection:Disconnect()
+	end
+	ScreenGui:Destroy()
+end)
+
